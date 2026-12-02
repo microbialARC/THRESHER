@@ -7,6 +7,9 @@ rule panaroo_new_full:
         thresher_output = config["thresher_output"],
         output_dir = config["output"],
         new_gff3 = [os.path.join(config["output"],"bakta_annotation",f"{genome}",f"{genome}.gff3") for genome in list(new_genome_path_dict.keys())],
+        # With one new genome, Panaroo needs a file listing the GFF3 path, and the strict mode would trim all genes
+        panaroo_input = "*.gff3" if len(new_genome_path_dict) >= 2 else "gff3_list.txt",
+        clean_mode = "strict" if len(new_genome_path_dict) >= 2 else "sensitive",
         core_threshold = config["core_threshold"]
     output:
         panaroo_new_graph = os.path.join(config["output"],"panaroo_new","final_graph.gml"),
@@ -26,10 +29,11 @@ rule panaroo_new_full:
 
         mkdir -p {params.output_dir}/panaroo_new/input/
         cp {params.new_gff3} {params.output_dir}/panaroo_new/input/
-        panaroo -i {params.output_dir}/panaroo_new/input/*.gff3 \
+        ls {params.output_dir}/panaroo_new/input/*.gff3 > {params.output_dir}/panaroo_new/input/gff3_list.txt
+        panaroo -i {params.output_dir}/panaroo_new/input/{params.panaroo_input} \
         -o {params.output_dir}/panaroo_new/ \
         --remove-invalid-genes \
-        --clean-mode strict \
+        --clean-mode {params.clean_mode} \
         --core_threshold {params.core_threshold} \
         --aligner none \
         --family_threshold 0.7 \

@@ -10,7 +10,8 @@ options:
                         5 columns: genome_name, genome_accession, genome_path, patient_id, collection_date
   --new_metadata NEW_METADATA
                         Path to the input metadata file containing new genomes.
-                        At least 1 new genome should be provided to perform new-snps analysis.
+                        At least 1 new genome should be provided to perform new-full analysis.
+                        If only 1 new genome is provided, Panaroo uses the sensitive mode instead of the strict mode for it.
                         The description of the file format is the same as that for --original_metadata.
   --thresher_output THRESHER_OUTPUT
                         Path to the existing THRESHER strain_identifier directory.

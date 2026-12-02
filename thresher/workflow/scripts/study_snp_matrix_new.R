@@ -102,15 +102,22 @@ update_study_snp_matrix <- function(output_list,
   original_genome <- setdiff(total_genome,
                              new_genome)
   
-  new_new_comparisons <- data.frame(
-    subject = t(combn(new_genome, 2))[,1],
-    query = t(combn(new_genome, 2))[,2]
-  )
+  # new genomes vs new genomes
+  # NULL if there is only one new genome, rbind() below ignores it
+  new_new_comparisons <- if(length(new_genome) >= 2){
+    data.frame(
+      subject = t(combn(new_genome, 2))[,1],
+      query = t(combn(new_genome, 2))[,2]
+    )
+  }else{
+    NULL
+  }
   
   # new genomes vs original genomes 
   new_original_comparisons <- expand.grid(
     subject = new_genome,
-    query = original_genome
+    query = original_genome,
+    stringsAsFactors = FALSE
   )
   
   unique_comparisons <- rbind(new_new_comparisons,

@@ -440,7 +440,8 @@ The input file should be a tab-delimited file with 3 or 5 columns.
         type=str,
         required=True,
         help="""Path to the input metadata file containing new genomes.
-At least 1 new genome should be provided to perform new-snps analysis.
+At least 1 new genome should be provided to perform new-full analysis.
+If only 1 new genome is provided, Panaroo uses the sensitive mode instead of the strict mode for it.
 The description of the file format is the same as that for --original_metadata."""
     )
 

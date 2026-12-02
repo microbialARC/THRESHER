@@ -19,12 +19,18 @@ original_study_accession = snakemake.params.original_study_accession
 original_study_accession.discard("new")
 study_accession = new_study_accession | original_study_accession
 # the public genome path is the path to the directory containing all public genomes used in the analysis
-# so no need to merge the two paths here
+# The new output only has the public genomes of the new genomes
+# The public genomes of the original genomes are in the previous output and the earlier outputs it was built on
 new_public_genome_path = snakemake.params.new_public_genome_path
 original_public_genome_path = snakemake.params.original_public_genome_path
-actual_download_topgenomes_path = snakemake.input.actual_download_topgenomes
-with open(actual_download_topgenomes_path, 'r') as f:
-    actual_download_topgenomes = set(line.strip() for line in f if line.strip())
+public_genome_path = [new_public_genome_path] + original_public_genome_path
+# Merge new and original actual downloaded top genomes
+new_actual_download_topgenomes_path = snakemake.input.actual_download_topgenomes
+original_actual_download_topgenomes_path = [f"{path_entry}/actual_download_topgenomes.txt" for path_entry in original_public_genome_path]
+actual_download_topgenomes = set()
+for path_entry in [new_actual_download_topgenomes_path] + original_actual_download_topgenomes_path:
+    with open(path_entry, 'r') as f:
+        actual_download_topgenomes.update(line.strip() for line in f if line.strip())
 # Merge new and original whatsgnu results
 new_whatsgnu_path = snakemake.input.new_whatsgnu_results
 original_whatsgnu_path = snakemake.params.original_whatsgnu_results
@@ -113,21 +119,14 @@ for group in snippy_groups:
                     if genome != reference:
                         f.write(f"{genome}\t{genome_path[genome]}\n")
                 for public_genome in group_public_genomes:
-                    # Search the public genomes in both new and original whatsgnu paths
+                    # Search the public genomes in both new and original public genome paths
                     # new first, then original
-                    # If not found in either, raise error
-
-                    # I guess there must be a more elegant way to do this, which I will implement in the future if I think of one
-                    # but for now I am trying to get stuff working asap, and this works
-                    # so...
-                    putative_new_path = f"{new_public_genome_path}/{public_genome}.fna"
-                    putative_original_path = f"{original_public_genome_path}/{public_genome}.fna"
-                    if os.path.exists(putative_new_path):
-                        f.write(f"{public_genome}\t{new_public_genome_path}/{public_genome}.fna\n")
-                    elif os.path.exists(putative_original_path):
-                        f.write(f"{public_genome}\t{original_public_genome_path}/{public_genome}.fna\n")
-                    else:
-                        raise FileNotFoundError(f"Public genome {public_genome} not found in either {new_public_genome_path} or {original_public_genome_path}")
+                    # If not found in any of them, raise error
+                    putative_paths = [f"{path_entry}/{public_genome}.fna" for path_entry in public_genome_path]
+                    existing_paths = [path_entry for path_entry in putative_paths if os.path.exists(path_entry)]
+                    if not existing_paths:
+                        raise FileNotFoundError(f"Public genome {public_genome} not found in any of: {', '.join(public_genome_path)}")
+                    f.write(f"{public_genome}\t{existing_paths[0]}\n")
                 
 # Create the reference.txt file summarizing the reference genome for each group in analysis_groups
 with open(f'{tab_dir}/snippy_reference.txt', 'w') as f:

@@ -15,7 +15,7 @@ rule snippy_input_new_full:
         new_genome_path = new_genome_path_dict,
         original_genome_path = original_genome_path_dict,
         new_public_genome_path = os.path.join(config["output"],"datasets_topgenomes"),
-        original_public_genome_path = os.path.join(config["thresher_output"],"datasets_topgenomes"),
+        original_public_genome_path = [os.path.join(previous_output,"datasets_topgenomes") for previous_output in previous_output_dirs],
         new_study_accession = new_genome_accession,
         original_study_accession = original_genome_accession
     threads:
