@@ -2,8 +2,12 @@ import os
 import sys
 import pandas as pd
 from thresher.bin.parse_genome_name import parse_genome_name
+from thresher.bin.args_validator import previous_outputs, previous_file
 
 BASE_PATH = os.path.dirname(os.path.abspath(workflow.snakefile))
+
+# The previous output and, if it is a new-full output, the earlier outputs it was built on
+previous_output_dirs = previous_outputs(config["thresher_output"])
 
 # Read new metadata
 new_metadata = pd.read_csv(config["new_metadata"], header=None, sep="\t")

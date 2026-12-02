@@ -15,7 +15,8 @@ rule plot_cluster_plots_new_full:
     params:
         thresher_output = config["thresher_output"],
         output_dir = config["output"],
-        original_mlst_results = os.path.join(config["thresher_output"], "mlst","summary","mlst_results.csv"),
+        # One file per previous output, because each new-full run only runs MLST for the genomes added in that run
+        original_mlst_results = [path for path in (os.path.join(previous_output, "mlst","summary","mlst_results.csv") for previous_output in previous_output_dirs) if os.path.exists(path)],
         new_metadata = config["new_metadata"],
         original_metadata = config["original_metadata"]
     script:

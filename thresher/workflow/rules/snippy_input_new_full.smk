@@ -8,8 +8,8 @@ rule snippy_input_new_full:
         snippy_multi = os.path.join(config["output"], "snippy","scripts","snippy_multi.sh"),
         snippy_reference = os.path.join(config["output"], "snippy","tabs","snippy_reference.txt")
     params:
-        original_whatsgnu_results = expand(os.path.join(config["thresher_output"], "whatsgnu","whatsgnu_results","{genome_name}_WhatsGNU_topgenomes.txt"),genome_name=original_genome_path_dict.keys()),
-        original_assembly_scan_results = expand(os.path.join(config["thresher_output"], "assembly_scan","{genome_name}_assembly_scan.txt"),genome_name=original_genome_path_dict.keys()),
+        original_whatsgnu_results = [previous_file(previous_output_dirs, "whatsgnu","whatsgnu_results",f"{genome}_WhatsGNU_topgenomes.txt") for genome in original_genome_path_dict.keys()],
+        original_assembly_scan_results = [previous_file(previous_output_dirs, "assembly_scan",f"{genome}_assembly_scan.txt") for genome in original_genome_path_dict.keys()],
         script_dir = os.path.join(config["output"], "snippy","scripts"),
         tab_dir = os.path.join(config["output"], "snippy","tabs"),
         new_genome_path = new_genome_path_dict,

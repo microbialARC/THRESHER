@@ -102,6 +102,7 @@ options:
 1. **Original Metadata File(--original_metadata):**
 
     - Path to the input metadata file containing original genomes.
+    - If `--thresher_output` is from a `new-full` run, combine the original and new metadata files of that run into one file.
     - Example metadata file for full mode: 
       
       [Example Input Metadata File](example/example_metadata.txt)
@@ -118,6 +119,7 @@ options:
 3. **Existing THRESHER Strain Identifier Directory(--thresher_output):**
 
     - Path to the existing THRESHER directory from a previous `full` or `new-full` run.
+    - If it is from a `new-full` run, keep the earlier THRESHER directories it was built on in place, because their files are reused.
     - The existing analysis directory should contain the previous transmission cluster results.
     - (epi_mode should be 'True' in the prior run)
 

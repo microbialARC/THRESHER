@@ -130,9 +130,12 @@ metadata <- rbind(original_metadata, new_metadata) %>%
 
 metadata$V1 <- sapply(metadata$V1, parse_genome_name)
 # Combine original and new MLST results
-original_mlst_results <- read.csv(original_mlst_results_path,
-                                   header = TRUE,
-                                   sep = "\t")
+# There is one original MLST file for each previous output
+original_mlst_results <- do.call(rbind,
+                                 lapply(original_mlst_results_path,
+                                        read.csv,
+                                        header = TRUE,
+                                        sep = "\t"))
 
 new_mlst_results <- read.csv(new_mlst_results_path,
                               header = TRUE,
@@ -141,6 +144,10 @@ new_mlst_results <- read.csv(new_mlst_results_path,
 mlst_results <- rbind(original_mlst_results, new_mlst_results)
 # If MRSA folder exists
 original_mrsa_result_path <- file.path(thresher_output,"blastx","mrsa","output","summary","blastx_MRSA_strains.csv")
+# A previous new-full output has one file for each endpoint method instead
+if(!file.exists(original_mrsa_result_path)){
+  original_mrsa_result_path <- file.path(thresher_output,"blastx","mrsa","output","summary",paste0("blastx_MRSA_",endpoint,"_strains.csv"))
+}
 if(file.exists(original_mrsa_result_path)){
   # Read the original MRSA results
   original_mrsa_results <- read.csv(original_mrsa_result_path)

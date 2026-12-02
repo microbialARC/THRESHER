@@ -400,22 +400,45 @@ def validate_redo_endpoint(args):
         print(f"Output directory {args.output} does not exist, creating it.")
         os.makedirs(args.output)
         args.output = os.path.abspath(args.output)
+# Read the config files of an existing THRESHER run
+def previous_configs(thresher_output):
+    """Return the contents of <thresher_output>/config/config_*.yaml"""
+    config_dir = os.path.join(thresher_output, "config")
+    if not os.path.isdir(config_dir):
+        return []
+    configs = []
+    for config_name in sorted(os.listdir(config_dir)):
+        if not (config_name.startswith("config_") and config_name.endswith(".yaml")):
+            continue
+        with open(os.path.join(config_dir, config_name)) as config_handle:
+            configs.append(yaml.safe_load(config_handle) or {})
+    return configs
 # Read the singleton threshold used by an existing THRESHER run from its config files
 def previous_singleton_threshold(thresher_output):
     """Return the singleton_threshold recorded in <thresher_output>/config/config_*.yaml.
     Returns None if no config records it or the configs disagree."""
-    config_dir = os.path.join(thresher_output, "config")
-    if not os.path.isdir(config_dir):
-        return None
-    thresholds = set()
-    for config_name in os.listdir(config_dir):
-        if not (config_name.startswith("config_") and config_name.endswith(".yaml")):
-            continue
-        with open(os.path.join(config_dir, config_name)) as config_handle:
-            config = yaml.safe_load(config_handle) or {}
-        if isinstance(config.get("singleton_threshold"), int):
-            thresholds.add(config["singleton_threshold"])
+    thresholds = {config["singleton_threshold"] for config in previous_configs(thresher_output)
+                  if isinstance(config.get("singleton_threshold"), int)}
     return thresholds.pop() if len(thresholds) == 1 else None
+# Find the earlier THRESHER outputs that an existing run was built on
+# A new-full output only has the per-genome files (Bakta, WhatsGNU, assembly_scan, MLST) of the genomes added in that run
+# The files of the other genomes stay in the earlier outputs
+def previous_outputs(thresher_output):
+    """Return thresher_output followed by the earlier outputs it was built on.
+    A new-full run records its --thresher_output in <output>/config/config_*.yaml."""
+    outputs = [thresher_output]
+    # outputs grows during the loop, so the earlier outputs are followed as well
+    for output in outputs:
+        for config in previous_configs(output):
+            earlier_output = config.get("thresher_output")
+            if earlier_output and earlier_output not in outputs:
+                outputs.append(earlier_output)
+    return outputs
+# Find a file in the outputs returned by previous_outputs
+def previous_file(outputs, *path_parts):
+    """Return the path in the first output that has the file, or in outputs[0] if none has it"""
+    paths = [os.path.join(output, *path_parts) for output in outputs]
+    return next((path for path in paths if os.path.exists(path)), paths[0])
 # Validate arguments for new-snps mode
 def validate_new_snps(args):
     """Validate the arguments used in new-snps function"""
@@ -675,10 +698,12 @@ def validate_new_full(args):
     else:
         # Get absolute path
         args.thresher_output =  os.path.abspath(args.thresher_output)
+        # If the existing run is a new-full run, also look for per-genome files in the earlier outputs it was built on
+        previous_output_dirs = previous_outputs(args.thresher_output)
         # Look for output files within the existing THRESHER directory
         thresher_mandatory_output = {
             # Prior whatsGNU top genome output
-            "whatsgnu_results": {genome: os.path.join(args.thresher_output, "whatsgnu", "whatsgnu_results", f"{genome}_WhatsGNU_topgenomes.txt") for genome in filtered_original_metadata_df["genome_name"]},
+            "whatsgnu_results": {genome: previous_file(previous_output_dirs, "whatsgnu", "whatsgnu_results", f"{genome}_WhatsGNU_topgenomes.txt") for genome in filtered_original_metadata_df["genome_name"]},
             # Prior strain compositions determined by THRESHER
             "peak_strains": os.path.join(args.thresher_output, "thresher", "output", "peak_strains.RDS"),
             "plateau_strains": os.path.join(args.thresher_output, "thresher", "output", "plateau_strains.RDS"),
@@ -693,7 +718,7 @@ def validate_new_full(args):
             # if this file exists, other panaroo outputs are expected to be present.
             "panaroo_results": os.path.join(args.thresher_output, "panaroo","core_gene_alignment_filtered.aln"),
             # Prior bakta annotation results
-            "bakta_annotations": {genome: os.path.join(args.thresher_output, "bakta_annotation", genome, f"{genome}.gff3") for genome in original_metadata_df["genome_name"]}
+            "bakta_annotations": {genome: previous_file(previous_output_dirs, "bakta_annotation", genome, f"{genome}.gff3") for genome in original_metadata_df["genome_name"]}
         }
         
         thresher_optional_output = {
@@ -708,9 +733,18 @@ def validate_new_full(args):
 
         if not all(os.path.exists(file) for file in thresher_mandatory_output_flat):
             missing_files = [file for file in thresher_mandatory_output_flat if not os.path.exists(file)]
-            raise ValidationError(f"Missing THRESHER output files: {', '.join(missing_files)}")
+            raise ValidationError(f"Missing THRESHER output files: {', '.join(missing_files)}\n"
+                                  f"Searched in: {', '.join(previous_output_dirs)}")
         else:
             print(f"Existing THRESHER output directory found: {args.thresher_output}")
+
+        # A genome of the existing run that is not in the original metadata would not be compared with the new genomes
+        previous_groups = os.path.join(args.thresher_output, "thresher", "input", "hierarchical_clustering_groups_simplified.csv")
+        if os.path.exists(previous_groups):
+            previous_genomes = pd.read_csv(previous_groups, dtype=str, keep_default_na=False)["genome"]
+            missing_genomes = sorted(set(previous_genomes) - set(original_metadata_df["genome_name"]))
+            if missing_genomes:
+                raise ValidationError(f"Genomes of the existing THRESHER run not found in the original metadata file: {', '.join(missing_genomes)}")
 
         if not all(os.path.exists(file) for file in thresher_optional_output_flat):
             print("Warning: Missing prior transmission cluster compositions. " \
