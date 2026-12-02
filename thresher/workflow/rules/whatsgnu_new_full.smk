@@ -40,10 +40,15 @@ rule whatsgnu_new_full:
                 gunzip -c {params.output_dir}/whatsgnu/db/whatsgnu_db.gz > {params.output_dir}/whatsgnu/db/Sepi_WhatsGNU_basic.txt
                 db_path="{params.output_dir}/whatsgnu/db/Sepi_WhatsGNU_basic.txt"
                 whatsgnu_mode="basic"
+            elif [ "{params.species}" == "ecoli" ]; then
+                wget -O {params.output_dir}/whatsgnu/db/whatsgnu_db.tar.gz https://zenodo.org/records/13693568/files/Ecoli_basic.tar.gz?download=1
+                tar -xvzf {params.output_dir}/whatsgnu/db/whatsgnu_db.tar.gz -C {params.output_dir}/whatsgnu/db
+                db_path="{params.output_dir}/whatsgnu/db/Ecoli/basic_Ecoli.txt"
+                whatsgnu_mode="basic"
             fi
         elif [ "{params.db_path}" != "None" ]; then
             db_path="{params.db_path}"
-            if [ "{params.species}" == "sepi" ]; then
+            if [ "{params.species}" == "sepi" ] || [ "{params.species}" == "ecoli" ]; then
                 whatsgnu_mode="basic"
             else
                 whatsgnu_mode="ortholog"

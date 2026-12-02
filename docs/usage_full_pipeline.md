@@ -11,13 +11,14 @@ options:
                         At least 4 genomes should be provided to perform the analysis.
   -o OUTPUT, --output OUTPUT
                         Path to output directory. If not provided, defaults to thresher_full_output_<YYYY_MM_DD_HHMMSS> under the current working directory.
-  --species {sau,sepi,cdiff,kp}
+  --species {sau,sepi,cdiff,kp,ecoli}
                         Bacteria species.
-                        Available options: [sau, sepi, cdiff, kp]
+                        Available options: [sau, sepi, cdiff, kp, ecoli]
                         sau: Staphylococcus aureus
                         sepi: Staphylococcus epidermidis
                         cdiff: Clostridium difficile
                         kp: Klebsiella pneumoniae
+                        ecoli: Escherichia coli (requires at least 200 GB RAM)
   --epi_mode [True, False]
                         Whether to perform epidemiological analysis.
                         Available Options: [True, False]
@@ -124,6 +125,7 @@ options:
     - `sepi` (*Staphylococcus epidermidis*)
     - `cdiff` (*Clostridium difficile*)
     - `kp` (*Klebsiella pneumoniae*)
+    - `ecoli` (*Escherichia coli*, requires at least 200 GB RAM)
 
 ## Optional Input
 1. **Output Directory(--output):**

@@ -43,6 +43,12 @@ from thresher.bin.config_creator import (
     cladebreaker_off_config
 )
 
+# Minimum RAM (GB) for the modes that run WhatsGNU (full, new-full)
+# WhatsGNU loads the whole database into memory, so the requirement depends on the species
+DEFAULT_MIN_RAM_GB = 40
+# E. coli: peak memory was ~171 GB for one genome, and jobs with 100 GB and 150 GB were OOM-killed
+ECOLI_MIN_RAM_GB = 200
+
 def build_parser():
     """Build the main argument parser with all THRESHER modes as top-level subcommands."""
     description = f"""
@@ -106,7 +112,7 @@ def check_ram(term_width,
     print("=" * term_width)
     ram_gb =  os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / (1024 ** 3)
     if ram_gb < min_ram_gb:
-        print("At least \033[91m40 GB\033[0m memory is required for THRESHER, as WhatsGNU requires loading large databases into memory.")
+        print(f"At least \033[91m{min_ram_gb} GB\033[0m memory is required for THRESHER, as WhatsGNU requires loading large databases into memory.")
         print("Please run THRESHER on a system with sufficient RAM.")
         print("Thresher quitting...")
         return 1
@@ -247,12 +253,16 @@ def main():
     # Windows and MacOS are not supported due to dependency issues
 
     if args.command in ["full", "new-full"]:
+        min_ram_gb = ECOLI_MIN_RAM_GB if args.species == "ecoli" else DEFAULT_MIN_RAM_GB
+        if args.species == "ecoli":
+            print()
+            print(f"\033[33mNOTE: The minimum RAM for E. coli is {min_ram_gb} GB.\033[0m")
         if not args.force:
             # Check OS and abort early on failure
             if (check_os_rc := check_os(term_width)):
                 return check_os_rc
-            # Check if RAM is enough (at least 40 GB for WhatsGNU database loading)
-            if (check_ram_rc := check_ram(term_width, 40)):
+            # Check if RAM is enough for WhatsGNU database loading
+            if (check_ram_rc := check_ram(term_width, min_ram_gb)):
                 return check_ram_rc
             print(f"RAM check passed for THRESHER Mode: {args.command}. Proceeding...")
         elif args.force:

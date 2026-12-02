@@ -91,5 +91,8 @@ elif species == "kp":
 elif species == "sepi":
     # No clonal complex / clade equivalent for S. epidermidis for now. Prefix with "ST" for clarity
     mlst_results['MLST'] = mlst_results['ST'].apply(lambda x: 'Unassigned' if x == "-" else f"ST{x}")
+elif species == "ecoli":
+    # No clonal complex / clade equivalent for E. coli for now. Prefix with "ST" for clarity
+    mlst_results['MLST'] = mlst_results['ST'].apply(lambda x: 'Unassigned' if x == "-" else f"ST{x}")
 #Write output
 mlst_results.to_csv(snakemake.output["mlst_results"], sep='\t', index=False)

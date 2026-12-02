@@ -177,8 +177,8 @@ def validate_full(args):
     # Check species
     if not args.species:
         raise ValidationError("Species must be provided")
-    elif args.species not in {"sau", "sepi", "cdiff", "kp"}:
-        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp")
+    elif args.species not in {"sau", "sepi", "cdiff", "kp", "ecoli"}:
+        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp, ecoli")
 
     # Check whatsgnu_db_path
     if not args.whatsgnu_db_path:
@@ -547,8 +547,8 @@ def validate_new_snps(args):
     # Check species
     if not args.species:
         raise ValidationError("Species must be provided")
-    elif args.species not in {"sau", "sepi", "cdiff", "kp"}:
-        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp")
+    elif args.species not in {"sau", "sepi", "cdiff", "kp", "ecoli"}:
+        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp, ecoli")
     
     # Check threads, if not provided, use 1 thread
     if not args.threads:
@@ -741,8 +741,8 @@ def validate_new_full(args):
     # Check species
     if not args.species:
         raise ValidationError("Species must be provided")
-    elif args.species not in {"sau", "sepi", "cdiff", "kp"}:
-        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp")
+    elif args.species not in {"sau", "sepi", "cdiff", "kp", "ecoli"}:
+        raise ValidationError(f"Species must be one of: sau, sepi, cdiff, kp, ecoli")
     
     # Check whatsgnu_db_path
     if not args.whatsgnu_db_path:

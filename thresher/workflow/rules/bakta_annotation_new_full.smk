@@ -29,6 +29,9 @@ rule bakta_annotation_new_full_single:
         elif [ {params.species} == "sepi" ]; then
             annotation_genus="Staphylococcus"
             annotation_species="epidermidis"
+        elif [ {params.species} == "ecoli" ]; then
+            annotation_genus="Escherichia"
+            annotation_species="coli"
         fi
 
         bakta --force --db {params.db_path} \

@@ -20,4 +20,6 @@ See the [Genbank Accession](genbank_accession.md) page.
 
 - Bakta genome annotation runs `{threads}` parallel jobs, each requiring approximately 10 GB of RAM. Ensure your system has sufficient memory to support the requested thread count.
 
+- The minimum RAM for *Escherichia coli* (`--species ecoli`) is 200 GB.
+
 For detailed usage, configuration options, and advanced features, see the [THRESHER](docs/usage_thresher_overview.md) documentation.

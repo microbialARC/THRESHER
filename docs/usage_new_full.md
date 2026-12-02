@@ -18,13 +18,14 @@ options:
                         (epi_mode should be 'True' in the prior run)
   --output OUTPUT       Path to output directory of new-full analysis.
                         If not provided, defaults to thresher_new_full_<YYYY_MM_DD_HHMMSS> under the current working directory.
-  --species {sau,sepi,cdiff,kp}
+  --species {sau,sepi,cdiff,kp,ecoli}
                         Bacteria species.
-                        Available options: [sau, sepi, cdiff, kp]
+                        Available options: [sau, sepi, cdiff, kp, ecoli]
                         sau: Staphylococcus aureus
                         sepi: Staphylococcus epidermidis
                         cdiff: Clostridium difficile
                         kp: Klebsiella pneumoniae
+                        ecoli: Escherichia coli (requires at least 200 GB RAM)
   --whatsgnu_db_path WHATSGNU_DB_PATH
                         The path to the existing WhatsGNU database.
                         If provided, the WhatsGNU database will not be downloaded.
@@ -126,6 +127,7 @@ options:
         - `sepi` (*Staphylococcus epidermidis*)
         - `cdiff` (*Clostridium difficile*)
         - `kp` (*Klebsiella pneumoniae*)
+        - `ecoli` (*Escherichia coli*, requires at least 200 GB RAM)
 
 ## Optional Input
 - **WhatsGNU Database Path(--whatsgnu_db_path):**

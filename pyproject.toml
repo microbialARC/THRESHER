@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thresher"
-version = "0.4.1"
+version = "0.4.2"
 description = "THRESHER: A framework that replaces fixed cutoffs with data-driven phylothresholds - the SNP thresholds corrected for phylogenetic topology and inferred directly from each dataset's genomic structure."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -18,13 +18,14 @@ options:
                         (epi_mode should be 'True' in the prior run)
   --output OUTPUT       Path to output directory of new-snps analysis.
                         If not provided, defaults to thresher_new_snps_<YYYY_MM_DD_HHMMSS> under the current working directory.
-  --species {sau,sepi,cdiff,kp}
+  --species {sau,sepi,cdiff,kp,ecoli}
                         Bacteria species.
-                        Available options: [sau, sepi, cdiff, kp]
+                        Available options: [sau, sepi, cdiff, kp, ecoli]
                         sau: Staphylococcus aureus
                         sepi: Staphylococcus epidermidis
                         cdiff: Clostridium difficile
                         kp: Klebsiella pneumoniae
+                        ecoli: Escherichia coli
   --snp_coverage_threshold SNP_COVERAGE_THRESHOLD
                         Minimum alignment coverage (0-100) required for pairwise SNP distances to be included in analysis.
                         Low-coverage alignments can yield unreliable SNP count.
@@ -54,7 +55,7 @@ options:
     The path to the output directory of a previous THRESHER `full` or `new-full` run.
 4. **Species(--species):** 
 
-    The bacterial species being analyzed (e.g., sau, sepi, cdiff, kp).
+    The bacterial species being analyzed (e.g., sau, sepi, cdiff, kp, ecoli).
 
 ## Optional Input
 1. **SNP Coverage Threshold(--snp_coverage_threshold):**

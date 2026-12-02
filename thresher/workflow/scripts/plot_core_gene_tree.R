@@ -101,7 +101,8 @@ core_gene_tree_visual <- function(core_gene_tree_path,
                         "sau" = "CC",
                         "cdiff" = "Clade",
                         "sepi" = "ST",
-                        "kp" = "ST")
+                        "kp" = "ST",
+                        "ecoli" = "ST")
   
   mlst_levels <- unique(mlst_df$MLST[mlst_df$MLST != "Unassigned"])
   mlst_levels <- paste0(mlst_prefix,

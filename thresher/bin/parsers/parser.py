@@ -46,13 +46,14 @@ At least 4 genomes should be provided to perform the analysis."""
         "--species",
         type=str,
         required=True,
-        choices=["sau", "sepi", "cdiff", "kp"],
+        choices=["sau", "sepi", "cdiff", "kp", "ecoli"],
         help="""Bacteria species.
-Available options: [sau, sepi, cdiff, kp]
+Available options: [sau, sepi, cdiff, kp, ecoli]
 sau: Staphylococcus aureus
 sepi: Staphylococcus epidermidis
 cdiff: Clostridioides difficile
-kp: Klebsiella pneumoniae"""
+kp: Klebsiella pneumoniae
+ecoli: Escherichia coli (requires at least 200 GB RAM)"""
     )
 
     full_parser.add_argument(
@@ -375,13 +376,14 @@ If not provided, defaults to thresher_new_snps_<YYYY_MM_DD_HHMMSS> under the cur
         "--species",
         type=str,
         required=True,
-        choices=["sau", "sepi", "cdiff", "kp"],
+        choices=["sau", "sepi", "cdiff", "kp", "ecoli"],
         help="""Bacteria species.
-Available options: [sau, sepi, cdiff, kp]
+Available options: [sau, sepi, cdiff, kp, ecoli]
 sau: Staphylococcus aureus
 sepi: Staphylococcus epidermidis
 cdiff: Clostridioides difficile
-kp: Klebsiella pneumoniae"""
+kp: Klebsiella pneumoniae
+ecoli: Escherichia coli"""
     )
 
     new_snps_parser.add_argument(
@@ -463,13 +465,14 @@ If not provided, defaults to thresher_new_full_<YYYY_MM_DD_HHMMSS> under the cur
         "--species",
         type=str,
         required=True,
-        choices=["sau", "sepi", "cdiff", "kp"],
+        choices=["sau", "sepi", "cdiff", "kp", "ecoli"],
         help="""Bacteria species.
-Available options: [sau, sepi, cdiff, kp]
+Available options: [sau, sepi, cdiff, kp, ecoli]
 sau: Staphylococcus aureus
 sepi: Staphylococcus epidermidis
 cdiff: Clostridioides difficile
-kp: Klebsiella pneumoniae"""
+kp: Klebsiella pneumoniae
+ecoli: Escherichia coli (requires at least 200 GB RAM)"""
     )
 
     new_full_parser.add_argument(
