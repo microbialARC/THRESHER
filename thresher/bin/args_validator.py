@@ -678,7 +678,7 @@ def validate_new_full(args):
         # Look for output files within the existing THRESHER directory
         thresher_mandatory_output = {
             # Prior whatsGNU top genome output
-            "whatsgnu_results": {genome: os.path.join(args.thresher_output, "whatsgnu", genome, f"{genome}_WhatsGNU_topgenomes.txt") for genome in filtered_original_metadata_df["genome_name"]},
+            "whatsgnu_results": {genome: os.path.join(args.thresher_output, "whatsgnu", "whatsgnu_results", f"{genome}_WhatsGNU_topgenomes.txt") for genome in filtered_original_metadata_df["genome_name"]},
             # Prior strain compositions determined by THRESHER
             "peak_strains": os.path.join(args.thresher_output, "thresher", "output", "peak_strains.RDS"),
             "plateau_strains": os.path.join(args.thresher_output, "thresher", "output", "plateau_strains.RDS"),
